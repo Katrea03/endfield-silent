@@ -48,12 +48,12 @@
 需要 Windows 自带的 .NET Framework 4.x（`csc.exe`），无需安装 SDK：
 
 ```powershell
-C:\Windows\Microsoft\NET\Framework64\v4.0.30319\csc.exe /nologo /target:winexe /optimize+ ^
-  /out:EndfieldSilent.exe /win32icon:Endfield.ico ^
-  /win32manifest:EndfieldSilent.manifest /codepage:65001 EndfieldSilent.cs
+C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /target:winexe /optimize+ ^
+  /out:EndfieldSilent.exe /win32icon:assets\Endfield.ico ^
+  /win32manifest:src\EndfieldSilent.manifest /codepage:65001 src\EndfieldSilent.cs
 ```
 
-> 注意：重新编译后签名会失效，如需继续展示签名需要重新签名（见 README 的签名章节）。
+> 注意：重新编译后签名会失效，如需继续展示签名需要重新签名（证书见 assets/Siyin-Endfield.cer）。
 
 ## SmartScreen 说明
 
