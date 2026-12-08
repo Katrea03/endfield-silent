@@ -36,7 +36,7 @@
 
 ## 快速开始
 
-1. 去 [Releases](https://github.com/Katrea03/endfield-silent/releases) 下载最新的 `终末地静默启动-汐音版.zip`
+1. 去 [Releases](https://github.com/Katrea03/endfield-silent/releases) 下载最新的 `endfield-silent-v1.0.0.zip`
 2. 解压到固定目录（比如 `D:\Tools\EndfieldSilent`）
 3. 双击 `安装.bat`，脚本会自动查找游戏和启动器路径
 4. 桌面出现「终末地（静默启动）」快捷方式，双击使用
