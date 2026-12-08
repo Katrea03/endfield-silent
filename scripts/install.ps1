@@ -29,7 +29,7 @@ foreach ($r in $roots) {
 }
 if ($game) {
   $launcherRoot = Split-Path (Split-Path (Split-Path $game) -Parent) -Parent
-  $games = Get-ChildItem -LiteralPath $launcherRoot -Filter 'Games.exe' -Recurse -ErrorAction SilentlyContinue | Where-Object { $_.FullName -match 'Hypergryph Launcher' } | Select-Object -First 1
+  $games = Get-ChildItem -LiteralPath $launcherRoot -Filter 'Games.exe' -Recurse -ErrorAction SilentlyContinue | Where-Object { $_.FullName -match 'Hypergryph Launcher' } | Sort-Object LastWriteTime -Descending | Select-Object -First 1
   if (-not $games) { $games = Get-ChildItem -LiteralPath $launcherRoot -Filter 'Games.exe' -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1 }
 }
 if (-not $game) {
