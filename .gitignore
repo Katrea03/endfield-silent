@@ -3,9 +3,8 @@
 *.dll
 *.zip
 
-# 发布目录（只保留脚本，产物由 Releases 分发）
-release/*.exe
-release/*.zip
+# 发布工作目录（正式脚本在 scripts/）
+release/
 
 # 运行时
 run.log
@@ -14,3 +13,7 @@ run.log
 # 签名私钥（证书公钥可以保留）
 *.pfx
 *.p12
+
+# 系统
+Thumbs.db
+.DS_Store
