@@ -1,4 +1,4 @@
-﻿# 终末地静默启动 · 安装脚本（汐音版）
+﻿# 终末地静默启动器 · 安装脚本
 $ErrorActionPreference = 'Continue'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $exe = Join-Path $root 'EndfieldSilent.exe'
@@ -29,7 +29,7 @@ foreach ($r in $roots) {
 }
 if ($game) {
   $launcherRoot = Split-Path (Split-Path (Split-Path $game) -Parent) -Parent
-  $games = Get-ChildItem -LiteralPath $launcherRoot -Filter 'Games.exe' -Recurse -ErrorAction SilentlyContinue | Where-Object { $_.FullName -match 'Hypergryph Launcher' } | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+  $games = Get-ChildItem -LiteralPath $launcherRoot -Filter 'Games.exe' -Recurse -ErrorAction SilentlyContinue | Where-Object { $_.Directory.Name -match '^\d+(\.\d+)+$' } | Sort-Object { [version]$_.Directory.Name } -Descending | Select-Object -First 1
   if (-not $games) { $games = Get-ChildItem -LiteralPath $launcherRoot -Filter 'Games.exe' -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1 }
 }
 if (-not $game) {

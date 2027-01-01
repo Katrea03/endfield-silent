@@ -117,6 +117,94 @@ namespace EndfieldSilent
             return string.Equals(Path.GetFileName(path), "Endfield.exe", StringComparison.OrdinalIgnoreCase);
         }
 
+        private static bool IsVersionDirName(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return false;
+            string[] parts = name.Split('.');
+            if (parts.Length < 2) return false;
+            foreach (string part in parts)
+            {
+                if (part.Length == 0) return false;
+                foreach (char c in part)
+                    if (c < '0' || c > '9') return false;
+            }
+            return true;
+        }
+
+        private static string ParentExeIn(string dir)
+        {
+            string games = Path.Combine(dir, "Games.exe");
+            if (File.Exists(games)) return games;
+            string launcher = Path.Combine(dir, "Launcher.exe");
+            if (File.Exists(launcher)) return launcher;
+            return null;
+        }
+
+        private static string ResolveParent(string requestedParent, string game)
+        {
+            string root = null;
+            if (!string.IsNullOrWhiteSpace(requestedParent))
+            {
+                try
+                {
+                    string full = Path.GetFullPath(requestedParent);
+                    string dir = Directory.Exists(full) ? full : Path.GetDirectoryName(full);
+                    if (!string.IsNullOrEmpty(dir))
+                    {
+                        string dirName = Path.GetFileName(dir.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+                        if (IsVersionDirName(dirName)) root = Path.GetDirectoryName(dir);
+                        else if (Directory.Exists(full) || File.Exists(full)) root = dir;
+                    }
+                }
+                catch { }
+            }
+            if (string.IsNullOrEmpty(root) && !string.IsNullOrEmpty(game))
+            {
+                try
+                {
+                    string gameDir = Path.GetDirectoryName(Path.GetFullPath(game));
+                    if (!string.IsNullOrEmpty(gameDir))
+                    {
+                        string gamesDir = Path.GetDirectoryName(gameDir);
+                        if (!string.IsNullOrEmpty(gamesDir))
+                        {
+                            string candidate = Path.GetDirectoryName(gamesDir);
+                            if (!string.IsNullOrEmpty(candidate) && Directory.Exists(candidate)) root = candidate;
+                        }
+                    }
+                }
+                catch { }
+            }
+
+            if (!string.IsNullOrEmpty(root) && Directory.Exists(root))
+            {
+                string best = null;
+                Version bestVersion = null;
+                foreach (string dir in Directory.GetDirectories(root))
+                {
+                    string name = Path.GetFileName(dir);
+                    Version version;
+                    if (!IsVersionDirName(name) || !Version.TryParse(name, out version)) continue;
+                    string exe = ParentExeIn(dir);
+                    if (exe == null) continue;
+                    if (bestVersion == null || version > bestVersion)
+                    {
+                        bestVersion = version;
+                        best = exe;
+                    }
+                }
+                if (best != null) return best;
+                string direct = ParentExeIn(root);
+                if (direct != null) return direct;
+            }
+            if (!string.IsNullOrWhiteSpace(requestedParent) && (File.Exists(requestedParent) || Directory.Exists(requestedParent)))
+            {
+                if (Directory.Exists(requestedParent)) return ParentExeIn(Path.GetFullPath(requestedParent));
+                return Path.GetFullPath(requestedParent);
+            }
+            return null;
+        }
+
         private static int Main(string[] args)
         {
             Log("start, args=" + string.Join(" ", args));
@@ -132,6 +220,8 @@ namespace EndfieldSilent
                 Fail("找不到有效的 Endfield.exe。\n请用 --game 指定游戏路径。");
                 return 1;
             }
+            string requestedParent = parent;
+            parent = ResolveParent(requestedParent, game);
             if (string.IsNullOrWhiteSpace(parent) || !File.Exists(parent))
             {
                 Fail("找不到官方启动器作为父进程。\n请用 --parent 指定 Games.exe 或 Launcher.exe。");
@@ -142,7 +232,7 @@ namespace EndfieldSilent
             parent = Path.GetFullPath(parent);
             string gameDir = Path.GetDirectoryName(game);
             string parentDir = Path.GetDirectoryName(parent);
-            Log("game=" + game + " parent=" + parent);
+            Log("game=" + game + " parent=" + parent + (requestedParent != null && !string.Equals(requestedParent, parent, StringComparison.OrdinalIgnoreCase) ? " (requested " + requestedParent + ")" : ""));
 
             STARTUPINFO si = new STARTUPINFO();
             si.cb = Marshal.SizeOf(typeof(STARTUPINFO));
